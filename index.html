@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Jing 💙</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Dancing+Script:wght@400;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #030d1a;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: 'Cormorant Garamond', serif;
+    cursor: default;
+  }
+
+  /* ── Stars background ── */
+  #stars-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── Floating lotus petals ── */
+  .petal-float {
+    position: fixed;
+    z-index: 1;
+    pointer-events: none;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── Main envelope wrapper ── */
+  #envelope-scene {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  /* ── Envelope ── */
+  #envelope {
+    width: min(520px, 96vw);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  #envelope:hover { transform: scale(1.02); }
+
+  .env-body {
+    background: linear-gradient(160deg, #0a1f3d 0%, #0d2a50 60%, #071629 100%);
+    border: 1px solid rgba(100,160,255,0.3);
+    border-radius: 4px;
+    padding-bottom: 2rem;
+    box-shadow: 0 0 60px rgba(30,100,220,0.25), 0 0 120px rgba(10,50,120,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .env-body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(80,150,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* flap */
+  .env-flap {
+    width: 100%;
+    height: 0;
+    border-left: calc(min(520px,96vw)/2) solid transparent;
+    border-right: calc(min(520px,96vw)/2) solid transparent;
+    border-top: calc(min(520px,96vw)/3.2) solid #0e2d5c;
+    border-top-color: #0e2d5c;
+    position: relative;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+    transition: transform 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    transform-origin: top center;
+  }
+  .env-flap.open {
+    transform: rotateX(180deg);
+  }
+
+  /* bottom V fold lines */
+  .env-body::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 100%;
+    background:
+      linear-gradient(to bottom-right, transparent calc(50% - 1px), rgba(80,140,255,0.15) 50%, transparent calc(50% + 1px)),
+      linear-gradient(to bottom-left,  transparent calc(50% - 1px), rgba(80,140,255,0.15) 50%, transparent calc(50% + 1px));
+    pointer-events: none;
+  }
+
+  .env-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.4rem 2rem 0.5rem;
+  }
+
+  .env-seal {
+    width: 64px;
+    height: 64px;
+    margin: 1rem 0 0.5rem;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { filter: drop-shadow(0 0 8px rgba(120,180,255,0.6)); }
+    50%      { filter: drop-shadow(0 0 18px rgba(120,180,255,1)); }
+  }
+
+  .env-label {
+    font-family: 'Dancing Script', cursive;
+    color: #7ab4f5;
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    text-align: center;
+    margin-bottom: 0.3rem;
+  }
+  .env-sub {
+    font-family: 'Lato', sans-serif;
+    color: rgba(100,160,255,0.55);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* ── Letter (hidden until tap) ── */
+  #letter {
+    display: none;
+    width: min(520px, 96vw);
+    position: relative;
+    z-index: 20;
+  }
+
+  .letter-paper {
+    background: linear-gradient(175deg, #061625 0%, #0a1e3c 40%, #070f22 100%);
+    border: 1px solid rgba(80,140,255,0.25);
+    border-radius: 2px;
+    padding: 2.8rem 2.6rem 3rem;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.6), 0 0 60px rgba(20,80,200,0.2);
+    animation: slideDown 0.8s cubic-bezier(0.22,1,0.36,1) forwards;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* watermark lotus behind letter */
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cellipse cx='100' cy='130' rx='18' ry='8' fill='none' stroke='rgba(80,140,255,0.06)' stroke-width='1.5'/%3E%3Cpath d='M100 122 Q88 95 85 70 Q100 85 100 122Z' fill='rgba(80,140,255,0.04)'/%3E%3Cpath d='M100 122 Q112 95 115 70 Q100 85 100 122Z' fill='rgba(80,140,255,0.04)'/%3E%3Cpath d='M100 122 Q80 100 62 85 Q82 100 100 122Z' fill='rgba(80,140,255,0.04)'/%3E%3Cpath d='M100 122 Q120 100 138 85 Q118 100 100 122Z' fill='rgba(80,140,255,0.04)'/%3E%3Cpath d='M100 122 Q75 105 55 100 Q78 108 100 122Z' fill='rgba(80,140,255,0.03)'/%3E%3Cpath d='M100 122 Q125 105 145 100 Q122 108 100 122Z' fill='rgba(80,140,255,0.03)'/%3E%3C/svg%3E");
+    background-size: 340px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-30px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* decorative top bar */
+  .letter-header-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 2rem;
+    opacity: 0;
+  }
+  .bar-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(100,160,255,0.4), transparent);
+  }
+  .bar-lotus {
+    color: rgba(100,160,255,0.7);
+    font-size: 1.1rem;
+  }
+
+  /* Message blocks */
+  .msg {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .msg.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .msg-tag {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #3a7bd5;
+    margin-bottom: 0.45rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .msg-tag::before {
+    content: '';
+    width: 18px; height: 1px;
+    background: #3a7bd5;
+    display: inline-block;
+  }
+
+  .msg-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.65rem;
+    color: #a8d0ff;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .msg-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: rgba(180,210,255,0.82);
+    font-style: italic;
+  }
+
+  /* accent left border */
+  .msg-accent {
+    padding-left: 1.1rem;
+    border-left: 2px solid rgba(60,130,255,0.35);
+  }
+
+  /* Birthday line */
+  .bday-line {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.3rem;
+    color: #7ab4f5;
+    text-align: center;
+    margin-bottom: 0.3rem;
+    opacity: 0;
+    transition: opacity 1s ease, transform 1s ease;
+    transform: scale(0.92);
+  }
+  .bday-line.visible { opacity: 1; transform: scale(1); }
+
+  .bday-sub {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(100,160,255,0.45);
+    text-align: center;
+    margin-bottom: 2.6rem;
+    opacity: 0;
+    transition: opacity 1s ease 0.3s;
+  }
+  .bday-sub.visible { opacity: 1; }
+
+  /* Lotus divider */
+  .lotus-div {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 1.5rem 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .lotus-div.visible { opacity: 1; }
+  .div-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(80,140,255,0.3), transparent); }
+
+  /* Signature */
+  .sig {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.25rem;
+    color: rgba(120,170,255,0.7);
+    text-align: right;
+    margin-top: 0.5rem;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .sig.visible { opacity: 1; }
+
+  /* Footer lotus SVG row */
+  .lotus-footer {
+    display: flex;
+    justify-content: center;
+    gap: 1.2rem;
+    margin-top: 2rem;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .lotus-footer.visible { opacity: 1; }
+
+  /* Progress bar */
+  #progress-bar {
+    position: fixed;
+    bottom: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #1a5cc8, #5aabff, #1a5cc8);
+    width: 0%;
+    z-index: 100;
+    transition: width 0.5s linear;
+  }
+
+  /* Open hint */
+  #open-hint {
+    font-family: 'Lato', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(100,160,255,0.45);
+    margin-top: 1rem;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:0.45} 50%{opacity:0.9} }
+
+  /* Responsive */
+  @media (max-width: 400px) {
+    .letter-paper { padding: 2rem 1.4rem 2.2rem; }
+    .msg-title { font-size: 1.4rem; }
+    .bday-line { font-size: 1.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div id="progress-bar"></div>
+
+<!-- floating petals injected by JS -->
+
+<div id="envelope-scene">
+
+  <!-- ENVELOPE (shown first) -->
+  <div id="envelope" onclick="openLetter()">
+    <div class="env-flap" id="env-flap"></div>
+    <div class="env-body">
+      <div class="env-center">
+
+        <!-- Lotus seal SVG -->
+        <svg class="env-seal" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="32" cy="42" rx="10" ry="4.5" fill="rgba(80,140,255,0.18)" stroke="rgba(100,170,255,0.5)" stroke-width="1"/>
+          <!-- stem -->
+          <path d="M32 42 Q31 50 30 56" stroke="rgba(80,160,100,0.6)" stroke-width="1.2" fill="none"/>
+          <!-- petals -->
+          <path d="M32 38 Q27 26 26 14 Q32 24 32 38Z" fill="rgba(80,140,255,0.55)" stroke="rgba(140,190,255,0.5)" stroke-width="0.8"/>
+          <path d="M32 38 Q37 26 38 14 Q32 24 32 38Z" fill="rgba(80,140,255,0.55)" stroke="rgba(140,190,255,0.5)" stroke-width="0.8"/>
+          <path d="M32 38 Q22 28 12 22 Q24 28 32 38Z" fill="rgba(80,140,255,0.45)" stroke="rgba(140,190,255,0.4)" stroke-width="0.8"/>
+          <path d="M32 38 Q42 28 52 22 Q40 28 32 38Z" fill="rgba(80,140,255,0.45)" stroke="rgba(140,190,255,0.4)" stroke-width="0.8"/>
+          <path d="M32 38 Q19 30 10 30 Q22 33 32 38Z" fill="rgba(80,140,255,0.3)" stroke="rgba(140,190,255,0.3)" stroke-width="0.8"/>
+          <path d="M32 38 Q45 30 54 30 Q42 33 32 38Z" fill="rgba(80,140,255,0.3)" stroke="rgba(140,190,255,0.3)" stroke-width="0.8"/>
+          <!-- center -->
+          <circle cx="32" cy="36" r="3.5" fill="rgba(180,220,255,0.7)" stroke="rgba(200,230,255,0.4)" stroke-width="0.5"/>
+        </svg>
+
+        <div class="env-label">Happy Birthday, Jing 💙</div>
+        <div class="env-sub">A letter from the heart</div>
+      </div>
+    </div>
+  </div>
+  <p id="open-hint">Tap to open your letter</p>
+
+  <!-- LETTER (hidden) -->
+  <div id="letter">
+    <div class="letter-paper">
+
+      <!-- Header decorative line -->
+      <div class="letter-header-bar" id="hdr">
+        <div class="bar-line"></div>
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M11 18 Q8 11 7.5 5 Q11 9 11 18Z" fill="rgba(100,160,255,0.7)"/>
+          <path d="M11 18 Q14 11 14.5 5 Q11 9 11 18Z" fill="rgba(100,160,255,0.7)"/>
+          <path d="M11 18 Q6 12 2 9 Q8 11 11 18Z" fill="rgba(100,160,255,0.5)"/>
+          <path d="M11 18 Q16 12 20 9 Q14 11 11 18Z" fill="rgba(100,160,255,0.5)"/>
+          <ellipse cx="11" cy="19" rx="4" ry="2" fill="rgba(80,140,255,0.2)" stroke="rgba(100,160,255,0.4)" stroke-width="0.7"/>
+        </svg>
+        <div class="bar-line"></div>
+      </div>
+
+      <!-- Birthday heading -->
+      <div class="bday-line" id="m0">Happy Birthday, Jing 🌸</div>
+      <div class="bday-sub" id="m0b">with all our love · always and forever</div>
+
+      <!-- Message 1 — Hope -->
+      <div class="msg" id="m1">
+        <div class="msg-tag">01 · Hope</div>
+        <div class="msg-title">You are the light we look up to</div>
+        <div class="msg-body msg-accent">
+          Even on your darkest nights, remember — you carry a spark that never fades.
+          Every dream you hold is a seed we believe in with our whole hearts.
+          No matter how long the road, we know you will bloom.
+          Hope is not a wish, Jing — it is who you are.
+        </div>
+      </div>
+
+      <!-- Lotus divider -->
+      <div class="lotus-div" id="div1">
+        <div class="div-line"></div>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 17 Q7.5 10 7 4 Q10 8 10 17Z" fill="rgba(80,140,255,0.6)"/>
+          <path d="M10 17 Q12.5 10 13 4 Q10 8 10 17Z" fill="rgba(80,140,255,0.6)"/>
+          <path d="M10 17 Q5.5 11 2 8 Q7 10 10 17Z" fill="rgba(80,140,255,0.45)"/>
+          <path d="M10 17 Q14.5 11 18 8 Q13 10 10 17Z" fill="rgba(80,140,255,0.45)"/>
+          <ellipse cx="10" cy="17.5" rx="3.5" ry="1.8" fill="none" stroke="rgba(100,160,255,0.4)" stroke-width="0.7"/>
+        </svg>
+        <div class="div-line"></div>
+      </div>
+
+      <!-- Message 2 — Support -->
+      <div class="msg" id="m2">
+        <div class="msg-tag">02 · Support</div>
+        <div class="msg-title">We are your ground when you feel lost</div>
+        <div class="msg-body msg-accent">
+          Whenever the weight feels too heavy to carry alone —
+          we are here. Not just beside you, but beneath you,
+          holding you up. You never have to face the storms by yourself.
+          Lean on us. Always. That is what family is for.
+        </div>
+      </div>
+
+      <!-- Lotus divider -->
+      <div class="lotus-div" id="div2">
+        <div class="div-line"></div>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 17 Q7.5 10 7 4 Q10 8 10 17Z" fill="rgba(80,140,255,0.6)"/>
+          <path d="M10 17 Q12.5 10 13 4 Q10 8 10 17Z" fill="rgba(80,140,255,0.6)"/>
+          <path d="M10 17 Q5.5 11 2 8 Q7 10 10 17Z" fill="rgba(80,140,255,0.45)"/>
+          <path d="M10 17 Q14.5 11 18 8 Q13 10 10 17Z" fill="rgba(80,140,255,0.45)"/>
+          <ellipse cx="10" cy="17.5" rx="3.5" ry="1.8" fill="none" stroke="rgba(100,160,255,0.4)" stroke-width="0.7"/>
+        </svg>
+        <div class="div-line"></div>
+      </div>
+
+      <!-- Message 3 — Protection -->
+      <div class="msg" id="m3">
+        <div class="msg-tag">03 · Protection</div>
+        <div class="msg-title">We will always keep you safe</div>
+        <div class="msg-body msg-accent">
+          Like the lotus that rises through deep water untouched —
+          we will shield you from the things that try to bring you down.
+          No harm will reach you without going through us first.
+          You are precious, Jing. And precious things deserve to be protected.
+        </div>
+      </div>
+
+      <!-- Lotus divider -->
+      <div class="lotus-div" id="div3">
+        <div class="div-line"></div>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 17 Q7.5 10 7 4 Q10 8 10 17Z" fill="rgba(80,140,255,0.6)"/>
+          <path d="M10 17 Q12.5 10 13 4 Q10 8 10 17Z" fill="rgba(80,140,255,0.6)"/>
+          <path d="M10 17 Q5.5 11 2 8 Q7 10 10 17Z" fill="rgba(80,140,255,0.45)"/>
+          <path d="M10 17 Q14.5 11 18 8 Q13 10 10 17Z" fill="rgba(80,140,255,0.45)"/>
+          <ellipse cx="10" cy="17.5" rx="3.5" ry="1.8" fill="none" stroke="rgba(100,160,255,0.4)" stroke-width="0.7"/>
+        </svg>
+        <div class="div-line"></div>
+      </div>
+
+      <!-- Message 4 — Help -->
+      <div class="msg" id="m4">
+        <div class="msg-tag">04 · Help</div>
+        <div class="msg-title">Reach for us — we will reach back</div>
+        <div class="msg-body msg-accent">
+          Whatever you need — a hand to hold, a voice to call,
+          someone to sit quietly with you in the hard moments —
+          we will be there before you even finish asking.
+          You helped us grow too, Jing. More than you know.
+        </div>
+      </div>
+
+      <!-- Lotus divider -->
+      <div class="lotus-div" id="div4">
+        <div class="div-line"></div>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 17 Q7.5 10 7 4 Q10 8 10 17Z" fill="rgba(80,140,255,0.6)"/>
+          <path d="M10 17 Q12.5 10 13 4 Q10 8 10 17Z" fill="rgba(80,140,255,0.6)"/>
+          <path d="M10 17 Q5.5 11 2 8 Q7 10 10 17Z" fill="rgba(80,140,255,0.45)"/>
+          <path d="M10 17 Q14.5 11 18 8 Q13 10 10 17Z" fill="rgba(80,140,255,0.45)"/>
+          <ellipse cx="10" cy="17.5" rx="3.5" ry="1.8" fill="none" stroke="rgba(100,160,255,0.4)" stroke-width="0.7"/>
+        </svg>
+        <div class="div-line"></div>
+      </div>
+
+      <!-- Message 5 — Love -->
+      <div class="msg" id="m5">
+        <div class="msg-tag">05 · Love</div>
+        <div class="msg-title">You are loved more than words can say</div>
+        <div class="msg-body msg-accent">
+          On this birthday, we want you to know one thing above all else —
+          you are not just loved, you are cherished.
+          Every laugh you share, every tear you cry, every quiet moment —
+          they all matter to us deeply.
+          The world is better because you are in it, little one.
+          Never forget that. 💙
+        </div>
+      </div>
+
+      <!-- Signature -->
+      <div class="sig" id="sig">— With endless love, always yours 🌸</div>
+
+      <!-- Footer lotus row -->
+      <div class="lotus-footer" id="ftlotus">
+        <svg width="30" height="36" viewBox="0 0 30 36" fill="none">
+          <path d="M15 30 Q11 19 10 8 Q15 15 15 30Z" fill="rgba(80,140,255,0.55)"/>
+          <path d="M15 30 Q19 19 20 8 Q15 15 15 30Z" fill="rgba(80,140,255,0.55)"/>
+          <path d="M15 30 Q7 21 1 16 Q9 19 15 30Z" fill="rgba(80,140,255,0.38)"/>
+          <path d="M15 30 Q23 21 29 16 Q21 19 15 30Z" fill="rgba(80,140,255,0.38)"/>
+          <ellipse cx="15" cy="31" rx="6" ry="3" fill="none" stroke="rgba(100,160,255,0.4)" stroke-width="0.8"/>
+          <path d="M15 31 Q14 33.5 13.5 36" stroke="rgba(80,160,100,0.5)" stroke-width="1" fill="none"/>
+        </svg>
+        <svg width="38" height="46" viewBox="0 0 38 46" fill="none">
+          <path d="M19 38 Q14 24 13 8 Q19 18 19 38Z" fill="rgba(100,160,255,0.65)"/>
+          <path d="M19 38 Q24 24 25 8 Q19 18 19 38Z" fill="rgba(100,160,255,0.65)"/>
+          <path d="M19 38 Q9 26 1 20 Q11 24 19 38Z" fill="rgba(80,140,255,0.45)"/>
+          <path d="M19 38 Q29 26 37 20 Q27 24 19 38Z" fill="rgba(80,140,255,0.45)"/>
+          <path d="M19 38 Q6 29 0 28 Q10 31 19 38Z" fill="rgba(80,140,255,0.3)"/>
+          <path d="M19 38 Q32 29 38 28 Q28 31 19 38Z" fill="rgba(80,140,255,0.3)"/>
+          <ellipse cx="19" cy="39.5" rx="8" ry="4" fill="none" stroke="rgba(120,180,255,0.45)" stroke-width="0.9"/>
+          <circle cx="19" cy="37" r="3" fill="rgba(180,220,255,0.5)"/>
+          <path d="M19 40 Q18 43 17 46" stroke="rgba(80,160,100,0.5)" stroke-width="1.2" fill="none"/>
+        </svg>
+        <svg width="30" height="36" viewBox="0 0 30 36" fill="none">
+          <path d="M15 30 Q11 19 10 8 Q15 15 15 30Z" fill="rgba(80,140,255,0.55)"/>
+          <path d="M15 30 Q19 19 20 8 Q15 15 15 30Z" fill="rgba(80,140,255,0.55)"/>
+          <path d="M15 30 Q7 21 1 16 Q9 19 15 30Z" fill="rgba(80,140,255,0.38)"/>
+          <path d="M15 30 Q23 21 29 16 Q21 19 15 30Z" fill="rgba(80,140,255,0.38)"/>
+          <ellipse cx="15" cy="31" rx="6" ry="3" fill="none" stroke="rgba(100,160,255,0.4)" stroke-width="0.8"/>
+          <path d="M15 31 Q14 33.5 13.5 36" stroke="rgba(80,160,100,0.5)" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /envelope-scene -->
+
+<script>
+// ── Stars ──
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function initStars() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  stars = Array.from({length: 160}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.2 + 0.2,
+    alpha: Math.random(),
+    speed: Math.random() * 0.008 + 0.003,
+    phase: Math.random() * Math.PI * 2
+  }));
+}
+function drawStars(t) {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s => {
+    const a = 0.3 + 0.5 * Math.sin(t * s.speed + s.phase);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(160,200,255,${a})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+window.addEventListener('resize', initStars);
+initStars();
+requestAnimationFrame(drawStars);
+
+// ── Floating lotus petals ──
+function spawnPetal() {
+  const petal = document.createElement('div');
+  petal.className = 'petal-float';
+  const size = 18 + Math.random() * 22;
+  const left = Math.random() * 95;
+  const dur  = 14 + Math.random() * 18;
+  const delay = Math.random() * 6;
+
+  petal.style.cssText = `left:${left}vw; width:${size}px; height:${size}px; animation-duration:${dur}s; animation-delay:${delay}s;`;
+  petal.innerHTML = `<svg viewBox="0 0 30 34" width="${size}" height="${size}" fill="none">
+    <path d="M15 29 Q11 18 10 6 Q15 13 15 29Z" fill="rgba(80,140,255,${0.3+Math.random()*0.25})"/>
+    <path d="M15 29 Q19 18 20 6 Q15 13 15 29Z" fill="rgba(80,140,255,${0.3+Math.random()*0.25})"/>
+    <path d="M15 29 Q7 20 1 15 Q9 18 15 29Z" fill="rgba(80,140,255,${0.2+Math.random()*0.2})"/>
+    <path d="M15 29 Q23 20 29 15 Q21 18 15 29Z" fill="rgba(80,140,255,${0.2+Math.random()*0.2})"/>
+  </svg>`;
+  document.body.appendChild(petal);
+  setTimeout(() => petal.remove(), (dur + delay + 1) * 1000);
+}
+for(let i=0;i<12;i++) setTimeout(spawnPetal, i * 800);
+setInterval(spawnPetal, 3000);
+
+// ── Open letter ──
+let opened = false;
+function openLetter() {
+  if (opened) return;
+  opened = true;
+
+  document.getElementById('open-hint').style.display = 'none';
+  document.getElementById('env-flap').classList.add('open');
+
+  setTimeout(() => {
+    document.getElementById('envelope').style.display = 'none';
+    const letter = document.getElementById('letter');
+    letter.style.display = 'block';
+    startSequence();
+  }, 900);
+}
+
+// ── Timed reveal sequence (~40s total) ──
+function show(id, delay) {
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('visible');
+    updateProgress(delay);
+  }, delay);
+}
+
+const TOTAL = 40000;
+const bar = document.getElementById('progress-bar');
+function updateProgress(ms) {
+  const pct = Math.min((ms / TOTAL) * 100, 100);
+  bar.style.width = pct + '%';
+}
+
+function startSequence() {
+  // header bar appears immediately
+  setTimeout(() => {
+    document.getElementById('hdr').style.opacity = '1';
+    document.getElementById('hdr').style.transition = 'opacity 1s ease';
+  }, 200);
+
+  // Staggered reveals over 40 seconds
+  show('m0',   400);    // Birthday title     0.4s
+  show('m0b',  900);    // subtitle           0.9s
+  show('m1',  2500);    // Hope               2.5s
+  show('div1',6800);    // divider            6.8s
+  show('m2',  8000);    // Support            8s
+  show('div2',13000);   // divider           13s
+  show('m3',  14200);   // Protection        14.2s
+  show('div3',19500);   // divider           19.5s
+  show('m4',  20800);   // Help              20.8s
+  show('div4',26000);   // divider           26s
+  show('m5',  27200);   // Love              27.2s
+  show('sig', 34000);   // Signature         34s
+  show('ftlotus', 36000); // footer lotus    36s
+
+  // smooth progress to 100 at 40s
+  setTimeout(() => { bar.style.width = '100%'; }, 38000);
+}
+</script>
+</body>
+</html>
